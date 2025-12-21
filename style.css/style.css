@@ -17,7 +17,6 @@
 
 /* --- 動態背景切換系統 --- */
 body {
-    /* 設定背景色變換的過渡時間為 0.8秒，像呼吸一樣自然 */
     transition: background-color 0.8s ease, color 0.8s ease;
     background-color: #0f2027; /* 預設深色 (配合 Hero) */
 }
@@ -71,15 +70,15 @@ img { width: 100%; height: auto; display: block; object-fit: cover; }
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: rgba(255, 255, 255, 0.95); /* 這是顯示時的背景色 */
+    background: rgba(0, 0, 0, 0.95); 
     backdrop-filter: blur(10px);
     border-bottom: 1px solid rgba(0,0,0,0.05);
     z-index: 1000;
 
-    /* ★ 關鍵修改：預設隱藏狀態 */
-    opacity: 0;                  /* 完全透明 (看不見) */
-    transform: translateY(-100%); /* 往上移出畫面外 */
-    transition: all 0.5s ease;    /* 設定 0.5秒 的平滑轉場動畫 */
+   
+    opacity: 0;                  
+    transform: translateY(-100%); 
+    transition: all 0.5s ease;    
 }
 
 /* ★ 關鍵修改：當滑鼠碰到頂部區域時 */
@@ -88,12 +87,10 @@ img { width: 100%; height: auto; display: block; object-fit: cover; }
     transform: translateY(0);  /* 滑回原本位置 */
 }
 
-/* 為了讓滑鼠更容易觸發，我們可以加一個「隱形的感應區」在頂部 */
-/* 這是一個偽元素，固定在螢幕最上方，高度 20px，滑鼠碰到它就會觸發 navbar:hover */
 .navbar::after {
     content: '';
     position: absolute;
-    bottom: -30px; /* 讓感應範圍往下延伸一點，避免滑鼠一離開選單就立刻縮回去 */
+    bottom: -30px; 
     left: 0;
     width: 100%;
     height: 30px;
@@ -106,13 +103,12 @@ img { width: 100%; height: auto; display: block; object-fit: cover; }
     right: 40px;
     width: 40px;
     height: 30px;
-    z-index: 1001; /* 比 navbar 高，確保永遠按得到 */
+    z-index: 1001;
     cursor: pointer;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     transition: 0.3s;
-    /* 增加一個隱形感應區，讓滑鼠比較好對準 */
     padding: 5px; 
     box-sizing: content-box; 
 }
@@ -160,7 +156,6 @@ img { width: 100%; height: auto; display: block; object-fit: cover; }
     width: auto;
 }
 
-/* --- ★ 核心魔法：滑鼠互動 --- */
 
 /* 情況 1: 滑鼠碰到「三條線」時 -> 顯示導覽列 */
 .menu-trigger:hover ~ .navbar {
@@ -180,7 +175,6 @@ img { width: 100%; height: auto; display: block; object-fit: cover; }
 .menu-trigger:hover {
     opacity: 0; /* 碰到它，它就消失，換成完整的導覽列接手 */
 }
-/* 但如果想保留三條線，就把上面這三行 .menu-trigger:hover { opacity: 0; } 刪掉 */
 
 /* Logo 大小控制 */
 .logo img {
@@ -189,7 +183,7 @@ img { width: 100%; height: auto; display: block; object-fit: cover; }
 }
 
 .nav-links { display: flex; gap: 30px; align-items: center; }
-.nav-links a { font-weight: 500; font-size: 0.95rem; }
+.nav-links a { font-weight: 500; font-size: 0.95rem; color:#000 }
 .nav-links a:hover { color: var(--primary-orange); }
 
 .btn-contact {
@@ -1334,7 +1328,155 @@ body.hovering .cursor-hex {
     }
 }
 
-/* (選用) 為了讓這一區的滑鼠游標看起來不一樣 */
 #floating-gallery-section {
     cursor: default; /* 或者你可以設成 crosshair (十字) 更有設計感 */
+}
+/* --- 容器設定 --- */
+/* --- 新版 Reel Section (橫向影音捲動) --- */
+#horz-scroll-section {
+    position: relative;
+    width: 100%;
+    height: 100vh; /* 佔滿全螢幕 */
+    background-color: #000000; /* 改為黑色背景，更有質感 */
+    color: #000000;
+    overflow: hidden; /* 隱藏超出的橫向卷軸 */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    z-index: 10;
+}
+
+/* 標題樣式 */
+.reel-header {
+    position: absolute;
+    top: 10%;
+    left: 5%;
+    z-index: 5;
+    mix-blend-mode: difference; /* 讓文字遇到亮色圖片時變黑 */
+    pointer-events: none;
+}
+
+.reel-title {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 5rem;
+    font-weight: 900;
+    margin: 0;
+    line-height: 1;
+}
+
+.reel-subtitle {
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 1.2rem;
+    letter-spacing: 4px;
+    opacity: 0.7;
+    margin-top: 10px;
+}
+
+/* 軌道容器 */
+.reel-container {
+    width: 100%;
+    height: 60vh;
+    display: flex;
+    align-items: center;
+}
+
+/* 實際移動的長條軌道 */
+.reel-track {
+    display: flex;
+    gap: 4vw; /* 圖片之間的間距 */
+    padding-left: 30vw; /* 初始留白，讓第一張圖不要貼在最左邊 */
+    width: max-content; /* 寬度依內容自動撐開 */
+}
+
+/* 單個項目設定 */
+.reel-item {
+    position: relative;
+    width: 35vw; /* 圖片寬度 (依螢幕比例) */
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+/* 圖片/影片外框 */
+.video-wrapper {
+    width: 100%;
+    height: 25vw; /* 圖片高度 */
+    overflow: hidden;
+    background: #222;
+}
+
+.video-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease, filter 0.6s ease;
+    filter: grayscale(100%); /* 預設黑白 */
+}
+
+/* 滑鼠滑過特效 */
+.reel-item:hover .video-wrapper img {
+    transform: scale(1.1); /* 放大 */
+    filter: grayscale(0%); /* 變彩色 */
+}
+
+/* 底部資訊 */
+.reel-info {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    font-family: 'Noto Sans TC', sans-serif;
+    border-top: 1px solid rgba(255,255,255,0.3);
+    padding-top: 10px;
+}
+
+.reel-info .id { 
+    font-weight: 700; color: #ff5e00; 
+    font-size: 1.5rem;
+}
+.reel-info .name {
+    font-family: 'Noto Serif TC', serif; /* 改用襯線體 */
+    font-weight: 600;      /* 字體加粗 */
+    letter-spacing: 2px;   /* 增加字距，讓呼吸感更好 */
+    font-size: 1.5rem;     /* 稍微調大一點 */
+    color: #4a4a4a;        /* 深灰色，比純黑更有質感 */
+}
+/* 右邊列表項目的基礎設定 */
+.legend-list li {
+    transition: all 0.3s ease;
+    border-left: 3px solid transparent; 
+    padding-left: 15px;
+    opacity: 0.6; 
+    border-radius: 0 10px 10px 0; /* 加一點圓角，讓米黃色背景好看一點 */
+}
+
+/* 數字原本的樣子 */
+.legend-list li .num {
+    transition: all 0.3s ease;
+    color: #ccc; /* 平常是灰色 */
+    font-weight: 700;
+    font-size: 1.1rem;
+    display: inline-block;
+    margin-right: 10px;
+}
+
+/* --- 當被觸發時的樣式 (Active) --- */
+
+.legend-list li.active {
+    opacity: 1;
+    /* 【這裡保留】淡淡的米黃色背景 */
+    background-color: rgba(230, 126, 34, 0.1); 
+    border-left: 5px solid #e67e22; 
+    transform: translateX(10px); 
+}
+
+/* 讓數字「變亮橘色」並「放大」 */
+.legend-list li.active .num {
+    color: #e67e22;            /* 字體變亮橘色 */
+    background-color: transparent; /* 數字本身不要背景色 */
+    transform: scale(1.3);     /* 數字放大 1.3 倍 */
+    font-weight: 900;          /* 字體加粗 */
+}
+
+/* 標題文字也變深黑，對比度更好 */
+.legend-list li.active .text strong {
+    color: #000;
 }

@@ -174,6 +174,7 @@ document.addEventListener('DOMContentLoaded', () => {
         "../image/hero16.jpg",
         "../image/hero17.jpg",
         "../image/hero18.jpg",
+        "../image/hero19.jpeg",
         // 照片越多越好，重複也沒關係
     ];
 
@@ -244,3 +245,75 @@ function updateFooterHeight() {
 // 監聽視窗變形，隨時調整
 window.addEventListener('resize', updateFooterHeight);
 window.addEventListener('load', updateFooterHeight);
+
+document.addEventListener("DOMContentLoaded", (event) => {
+    
+    gsap.registerPlugin(ScrollTrigger);
+
+    // --- 新版 Reel Section 橫向捲動 ---
+    const reelSection = document.querySelector("#horz-scroll-section");
+    const reelTrack = document.querySelector(".reel-track");
+
+    if (reelSection && reelTrack) {
+        
+        // 1. 計算要橫移的總距離：(軌道總寬度 - 視窗寬度)
+        let scrollAmount = reelTrack.scrollWidth - window.innerWidth;
+
+        // 2. 設定 GSAP 動畫
+        gsap.to(reelTrack, {
+            x: -scrollAmount, // 往左移動
+            ease: "none",     // 線性 (跟隨滾動)
+            scrollTrigger: {
+                trigger: "#horz-scroll-section", // 觸發區塊
+                pin: true,     // 釘住畫面
+                scrub: 1,      // 1秒的平滑延遲 (最有質感的設定)
+                // 設定滾動距離：這裡設為 scrollAmount 讓操作手感是 1:1
+                end: () => "+=" + scrollAmount, 
+                invalidateOnRefresh: true
+            }
+        });
+
+        // 3. (選用) 標題視差移動效果
+        gsap.to(".reel-header", {
+            x: 100, // 標題稍微往右移一點點，製造層次感
+            scrollTrigger: {
+                trigger: "#horz-scroll-section",
+                start: "top top",
+                end: "bottom bottom",
+                scrub: 1
+            }
+        });
+    }
+
+});
+// 等待網頁載入完成
+document.addEventListener("DOMContentLoaded", () => {
+    
+    // ----------- 圖面 Hotspot 連動功能 -----------
+    const hotspots = document.querySelectorAll('.hotspot');
+    const listItems = document.querySelectorAll('.legend-list li');
+
+    if(hotspots.length > 0) {
+        hotspots.forEach(spot => {
+            // 滑鼠移入圓點
+            spot.addEventListener('mouseenter', () => {
+                const id = spot.getAttribute('data-id'); // 抓取編號 (例如 1)
+                
+                // 1. 先把所有列表的亮光關掉
+                listItems.forEach(li => li.classList.remove('active'));
+
+                // 2. 找到對應編號的那個列表，把它點亮
+                const targetItem = document.querySelector(`.legend-list li[data-id="${id}"]`);
+                if (targetItem) {
+                    targetItem.classList.add('active');
+                }
+            });
+
+            // 滑鼠移開圓點
+            spot.addEventListener('mouseleave', () => {
+                // 全部關掉，恢復原狀
+                listItems.forEach(li => li.classList.remove('active'));
+            });
+        });
+    }
+});
